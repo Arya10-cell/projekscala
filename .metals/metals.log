@@ -1,0 +1,414 @@
+2026.12.03 11:45:22 INFO  Started: Metals version 1.6.9 in folders 'C:\panenku' for client Visual Studio Code 1.148.0.
+2026.12.03 11:45:22 INFO  Memory monitor started
+2026.12.03 11:45:23 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+Dec 03, 2026 11:45:23 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleNotification
+WARNING: Notification threw an exception: {
+  "jsonrpc": "2.0",
+  "method": "textDocument/didOpen",
+  "params": {
+    "textDocument": {
+      "uri": "file:///c%3A/panenku/src/main/scala/panenku/web/PanenkuRoutes.scala",
+      "languageId": "scala",
+      "version": 1,
+      "text": "package panenku.web\n\nimport panenku.application.PanenkuService\n\n/** Communication Layer: endpoint HTTP Cask. Hanya menerjemahkan HTTP \u003c-\u003e Service. */\nclass PanenkuRoutes(service: PanenkuService) extends cask.Routes:\n\n  private val jsonHeader \u003d Seq(\"Content-Type\" -\u003e \"application/json; charset\u003dutf-8\")\n  private val htmlHeader \u003d Seq(\"Content-Type\" -\u003e \"text/html; charset\u003dutf-8\")\n\n  private def ok(v: ujson.Value): cask.Response[String] \u003d\n    cask.Response(ujson.write(v), 200, jsonHeader)\n\n  private def gagal(kode: Int, pesan: String): cask.Response[String] \u003d\n    cask.Response(ujson.write(ujson.Obj(\"error\" -\u003e ujson.Str(pesan))), kode, jsonHeader)\n\n  private def hasil[A](e: Either[String, A])(f: A \u003d\u003e ujson.Value): cask.Response[String] \u003d\n    e.fold(gagal(400, _), a \u003d\u003e ok(f(a)))\n\n  private val pesanOk: Unit \u003d\u003e ujson.Value \u003d _ \u003d\u003e ujson.Obj(\"ok\" -\u003e ujson.True)\n\n  @cask.get(\"/\")\n  def index(): cask.Response[String] \u003d\n    val html \u003d scala.io.Source.fromResource(\"public/index.html\", getClass.getClassLoader)(using scala.io.Codec.UTF8).mkString\n    cask.Response(html, 200, htmlHeader)\n\n  @cask.staticResources(\"/static\")\n  def static(): String \u003d \"public\"\n\n  @cask.get(\"/api/dashboard\")\n  def dashboard(): cask.Response[String] \u003d\n    ok(JsonCodec.dashboard(service.dashboard()))\n\n  @cask.post(\"/api/produksi\")\n  def tambahProduksi(request: cask.Request): cask.Response[String] \u003d\n    val e \u003d JsonCodec.parseProduksi(request.text()).flatMap(service.tambahProduksi)\n    hasil(e)(JsonCodec.produksi)\n\n  @cask.post(\"/api/produksi/hapus\")\n  def hapusProduksi(request: cask.Request): cask.Response[String] \u003d\n    hasil(JsonCodec.parseId(request.text()).flatMap(service.hapusProduksi))(pesanOk)\n\n  @cask.post(\"/api/penjualan\")\n  def tambahPenjualan(request: cask.Request): cask.Response[String] \u003d\n    val e \u003d JsonCodec.parsePenjualan(request.text()).flatMap(service.tambahPenjualan)\n    hasil(e)(JsonCodec.penjualan)\n\n  @cask.post(\"/api/penjualan/hapus\")\n  def hapusPenjualan(request: cask.Request): cask.Response[String] \u003d\n    hasil(JsonCodec.parseId(request.text()).flatMap(service.hapusPenjualan))(pesanOk)\n\n  @cask.get(\"/api/proyeksi\")\n  def proyeksi(persen: Double \u003d 5.0, periode: Int \u003d 6): cask.Response[String] \u003d\n    hasil(service.proyeksi(persen, periode))(JsonCodec.proyeksi)\n\n  @cask.post(\"/api/contoh\")\n  def contoh(): cask.Response[String] \u003d\n    service.muatDataContoh()\n    ok(ujson.Obj(\"ok\" -\u003e ujson.True))\n\n  initialize()\n"
+    }
+  }
+}
+java.lang.IllegalStateException: An unexpected exception occurred while executing jsonrpc method public abstract java.util.concurrent.CompletableFuture scala.meta.metals.lsp.TextDocumentService.didOpen(org.eclipse.lsp4j.DidOpenTextDocumentParams)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.lambda$recursiveFindRpcMethods$0(GenericEndpoint.java:73)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.notify(GenericEndpoint.java:160)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.handleNotification(RemoteEndpoint.java:225)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.consume(RemoteEndpoint.java:192)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.handleMessage(StreamMessageProducer.java:189)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.listen(StreamMessageProducer.java:97)
+	at org.eclipse.lsp4j.jsonrpc.json.ConcurrentMessageProcessor.run(ConcurrentMessageProcessor.java:97)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+	at java.base/java.nio.file.Files.readAllBytes(Files.java:3281)
+	at scala.meta.internal.io.PlatformFileIO$.slurp(PlatformFileIO.scala:38)
+	at scala.meta.internal.io.FileIO$.slurp(FileIO.scala:18)
+	at scala.meta.internal.metals.MetalsLspService.didOpen(MetalsLspService.scala:764)
+	at scala.meta.internal.metals.WorkspaceLspService.didOpen(WorkspaceLspService.scala:478)
+	at scala.meta.metals.lsp.DelegatingScalaService.didOpen(DelegatingScalaService.scala:38)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.lambda$recursiveFindRpcMethods$0(GenericEndpoint.java:65)
+	... 11 more
+
+2026.12.03 11:45:23 INFO  no build target found for c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala. Using presentation compiler with project's scala-library version: 3.3.8
+Dec 03, 2026 11:45:24 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint fallbackResponseError
+SEVERE: Internal error: java.util.NoSuchElementException: BatchedFunction
+java.util.concurrent.CompletionException: java.util.NoSuchElementException: BatchedFunction
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:332)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:347)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:708)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1(CancelTokens.scala:40)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1$adapted(CancelTokens.scala:38)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:517)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.util.NoSuchElementException: BatchedFunction
+	at scala.meta.internal.metals.BatchedFunction.<init>(BatchedFunction.scala:96)
+	at scala.meta.internal.metals.MetalsLspService.<init>(MetalsLspService.scala:239)
+	at scala.meta.internal.metals.ProjectMetalsLspService.<init>(ProjectMetalsLspService.scala:82)
+	at scala.meta.internal.metals.WorkspaceLspService.createService(WorkspaceLspService.scala:267)
+	at scala.meta.internal.metals.WorkspaceLspService.$anonfun$workspaceFolders$1(WorkspaceLspService.scala:274)
+	at scala.collection.immutable.List.map(List.scala:236)
+	at scala.meta.internal.metals.WorkspaceFolders.initServices(WorkspaceFolders.scala:43)
+	at scala.meta.internal.metals.WorkspaceFolders.<init>(WorkspaceFolders.scala:22)
+	at scala.meta.internal.metals.WorkspaceLspService.<init>(WorkspaceLspService.scala:272)
+	at scala.meta.metals.MetalsLanguageServer.createService(MetalsLanguageServer.scala:223)
+	at scala.meta.metals.MetalsLanguageServer.initialize(MetalsLanguageServer.scala:164)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.lambda$recursiveFindRpcMethods$0(GenericEndpoint.java:65)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.request(GenericEndpoint.java:128)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.handleRequest(RemoteEndpoint.java:265)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.consume(RemoteEndpoint.java:195)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.handleMessage(StreamMessageProducer.java:189)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.listen(StreamMessageProducer.java:97)
+	at org.eclipse.lsp4j.jsonrpc.json.ConcurrentMessageProcessor.run(ConcurrentMessageProcessor.java:97)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	... 3 more
+
+Dec 03, 2026 11:45:24 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint fallbackResponseError
+SEVERE: Internal error: java.util.NoSuchElementException: BatchedFunction
+java.util.concurrent.CompletionException: java.util.NoSuchElementException: BatchedFunction
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:332)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:347)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:708)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1(CancelTokens.scala:40)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1$adapted(CancelTokens.scala:38)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:517)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.util.NoSuchElementException: BatchedFunction
+	at scala.meta.internal.metals.BatchedFunction.<init>(BatchedFunction.scala:96)
+	at scala.meta.internal.metals.MetalsLspService.<init>(MetalsLspService.scala:239)
+	at scala.meta.internal.metals.ProjectMetalsLspService.<init>(ProjectMetalsLspService.scala:82)
+	at scala.meta.internal.metals.WorkspaceLspService.createService(WorkspaceLspService.scala:267)
+	at scala.meta.internal.metals.WorkspaceLspService.$anonfun$workspaceFolders$1(WorkspaceLspService.scala:274)
+	at scala.collection.immutable.List.map(List.scala:236)
+	at scala.meta.internal.metals.WorkspaceFolders.initServices(WorkspaceFolders.scala:43)
+	at scala.meta.internal.metals.WorkspaceFolders.<init>(WorkspaceFolders.scala:22)
+	at scala.meta.internal.metals.WorkspaceLspService.<init>(WorkspaceLspService.scala:272)
+	at scala.meta.metals.MetalsLanguageServer.createService(MetalsLanguageServer.scala:223)
+	at scala.meta.metals.MetalsLanguageServer.initialize(MetalsLanguageServer.scala:164)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.lambda$recursiveFindRpcMethods$0(GenericEndpoint.java:65)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.request(GenericEndpoint.java:128)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.handleRequest(RemoteEndpoint.java:265)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.consume(RemoteEndpoint.java:195)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.handleMessage(StreamMessageProducer.java:189)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.listen(StreamMessageProducer.java:97)
+	at org.eclipse.lsp4j.jsonrpc.json.ConcurrentMessageProcessor.run(ConcurrentMessageProcessor.java:97)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	... 3 more
+
+2026.12.03 11:45:24 INFO  no build target found for c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala. Using presentation compiler with project's scala-library version: 3.3.8
+Dec 03, 2026 11:45:24 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint fallbackResponseError
+SEVERE: Internal error: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+java.util.concurrent.CompletionException: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:332)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:347)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:708)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1(CancelTokens.scala:40)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1$adapted(CancelTokens.scala:38)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:517)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+	at java.base/java.nio.file.Files.readAllBytes(Files.java:3281)
+	at scala.meta.internal.io.PlatformFileIO$.slurp(PlatformFileIO.scala:38)
+	at scala.meta.internal.io.FileIO$.slurp(FileIO.scala:18)
+	at scala.meta.internal.mtags.ScalametaCommonEnrichments$XtensionAbsolutePath.toInput(ScalametaCommonEnrichments.scala:512)
+	at scala.meta.internal.metals.MetalsEnrichments$XtensionAbsolutePathBuffers.toInputFromBuffers(MetalsEnrichments.scala:632)
+	at scala.meta.internal.metals.SourceMapper.input$1(SourceMapper.scala:32)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$2(SourceMapper.scala:37)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.default$1(SourceMapper.scala:37)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$13(SourceMapper.scala:85)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.pcMapping(SourceMapper.scala:85)
+	at scala.meta.internal.metals.Compilers.sourceAdjustments(Compilers.scala:1677)
+	at scala.meta.internal.metals.Compilers.$anonfun$semanticTokens$2(Compilers.scala:565)
+	at scala.Option.map(Option.scala:242)
+	at scala.meta.internal.metals.Compilers.semanticTokens(Compilers.scala:561)
+	at scala.meta.internal.metals.MetalsLspService.$anonfun$semanticTokensFull$2(MetalsLspService.scala:1151)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:503)
+	... 3 more
+
+2026.12.03 11:45:25 INFO  Running List(C:\Program Files\scala-cli-x86_64-pc-win32\scala-cli.EXE, setup-ide, C:\panenku)
+2026.12.03 11:45:26 INFO  Attempting to connect to the build server...
+2026.12.03 11:45:26 INFO  Running BSP server List(C:/Program Files/scala-cli-x86_64-pc-win32/scala-cli.EXE, bsp, --json-options, C:/panenku/.scala-build/ide-options-v2.json, --json-launcher-options, C:/panenku/.scala-build/ide-launcher-options.json, --envs-file, C:/panenku/.scala-build/ide-envs.json, C:/panenku)
+2026.12.03 11:45:26 INFO  Tracing is disabled for protocol BSP. To enable tracing of incoming and outgoing JSON messages, create an empty file at C:\panenku\.metals\bsp.trace.json or C:\Users\Acer\AppData\Local\scalameta\metals\cache\bsp.trace.json
+2026.12.03 11:45:26 INFO  no build target found for c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala. Using presentation compiler with project's scala-library version: 3.3.8
+Dec 03, 2026 11:45:26 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint fallbackResponseError
+SEVERE: Internal error: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+java.util.concurrent.CompletionException: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:332)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:347)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:708)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1(CancelTokens.scala:40)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1$adapted(CancelTokens.scala:38)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:517)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+	at java.base/java.nio.file.Files.readAllBytes(Files.java:3281)
+	at scala.meta.internal.io.PlatformFileIO$.slurp(PlatformFileIO.scala:38)
+	at scala.meta.internal.io.FileIO$.slurp(FileIO.scala:18)
+	at scala.meta.internal.mtags.ScalametaCommonEnrichments$XtensionAbsolutePath.toInput(ScalametaCommonEnrichments.scala:512)
+	at scala.meta.internal.metals.MetalsEnrichments$XtensionAbsolutePathBuffers.toInputFromBuffers(MetalsEnrichments.scala:632)
+	at scala.meta.internal.metals.SourceMapper.input$1(SourceMapper.scala:32)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$2(SourceMapper.scala:37)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.default$1(SourceMapper.scala:37)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$13(SourceMapper.scala:85)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.pcMapping(SourceMapper.scala:85)
+	at scala.meta.internal.metals.Compilers.sourceAdjustments(Compilers.scala:1677)
+	at scala.meta.internal.metals.Compilers.$anonfun$semanticTokens$2(Compilers.scala:565)
+	at scala.Option.map(Option.scala:242)
+	at scala.meta.internal.metals.Compilers.semanticTokens(Compilers.scala:561)
+	at scala.meta.internal.metals.MetalsLspService.$anonfun$semanticTokensFull$2(MetalsLspService.scala:1151)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:503)
+	... 3 more
+
+2026.12.03 11:45:27 INFO  BSP server: Starting compilation server
+2026.12.03 11:45:30 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 11:45:30 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 11:45:30 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 11:45:30 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 11:45:30 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 11:45:30 INFO  time: Connected to build server in 3.96s
+2026.12.03 11:45:30 INFO  Connected to Build server: scala-cli v1.19.0
+2026.12.03 11:45:30 INFO  time: Imported build in 0.33s
+2026.12.03 11:45:30 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 11:45:30 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 11:45:30 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 11:45:30 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 11:45:30 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 11:45:31 INFO  compiling panenku_a3543771e5 (1 scala source)
+2026.12.03 11:45:42 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.03 11:45:53 INFO  no build target found for c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala. Using presentation compiler with project's scala-library version: 3.3.4
+2026.12.03 11:45:53 INFO  time: compiled panenku_a3543771e5 in 22s
+Dec 03, 2026 11:45:54 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint fallbackResponseError
+SEVERE: Internal error: An unexpected exception occurred while executing jsonrpc method public abstract java.util.concurrent.CompletableFuture scala.meta.metals.lsp.TextDocumentService.hover(scala.meta.internal.metals.HoverExtParams)
+java.lang.IllegalStateException: An unexpected exception occurred while executing jsonrpc method public abstract java.util.concurrent.CompletableFuture scala.meta.metals.lsp.TextDocumentService.hover(scala.meta.internal.metals.HoverExtParams)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.lambda$recursiveFindRpcMethods$0(GenericEndpoint.java:73)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.request(GenericEndpoint.java:128)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.handleRequest(RemoteEndpoint.java:265)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.consume(RemoteEndpoint.java:195)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.handleMessage(StreamMessageProducer.java:189)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.listen(StreamMessageProducer.java:97)
+	at org.eclipse.lsp4j.jsonrpc.json.ConcurrentMessageProcessor.run(ConcurrentMessageProcessor.java:97)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+	at java.base/java.nio.file.Files.readAllBytes(Files.java:3281)
+	at scala.meta.internal.io.PlatformFileIO$.slurp(PlatformFileIO.scala:38)
+	at scala.meta.internal.io.FileIO$.slurp(FileIO.scala:18)
+	at scala.meta.internal.mtags.ScalametaCommonEnrichments$XtensionAbsolutePath.toInput(ScalametaCommonEnrichments.scala:512)
+	at scala.meta.internal.metals.MetalsEnrichments$XtensionAbsolutePathBuffers.toInputFromBuffers(MetalsEnrichments.scala:632)
+	at scala.meta.internal.metals.SourceMapper.input$1(SourceMapper.scala:32)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$2(SourceMapper.scala:37)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.default$1(SourceMapper.scala:37)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$13(SourceMapper.scala:85)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.pcMapping(SourceMapper.scala:85)
+	at scala.meta.internal.metals.Compilers.sourceAdjustments(Compilers.scala:1677)
+	at scala.meta.internal.metals.Compilers.sourceAdjustments(Compilers.scala:1639)
+	at scala.meta.internal.metals.Compilers.$anonfun$withPCAndAdjustLsp$10(Compilers.scala:1626)
+	at scala.Option.flatMap(Option.scala:283)
+	at scala.meta.internal.metals.Compilers.withPCAndAdjustLsp(Compilers.scala:1610)
+	at scala.meta.internal.metals.Compilers.hover(Compilers.scala:1129)
+	at scala.meta.internal.metals.MetalsLspService.$anonfun$hover$1(MetalsLspService.scala:996)
+	at scala.meta.internal.metals.CancelTokens$.future(CancelTokens.scala:38)
+	at scala.meta.internal.metals.MetalsLspService.hover(MetalsLspService.scala:994)
+	at scala.meta.internal.metals.WorkspaceLspService.hover(WorkspaceLspService.scala:526)
+	at scala.meta.metals.lsp.DelegatingScalaService.hover(DelegatingScalaService.scala:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint.lambda$recursiveFindRpcMethods$0(GenericEndpoint.java:65)
+	... 11 more
+
+Dec 03, 2026 11:45:54 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 11
+2026.12.03 11:45:55 INFO  time: indexed workspace in 25s
+2026.12.03 11:45:55 INFO  no build target found for c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala. Using presentation compiler with project's scala-library version: 3.3.4
+Dec 03, 2026 11:45:55 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint fallbackResponseError
+SEVERE: Internal error: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+java.util.concurrent.CompletionException: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:332)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:347)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:708)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1(CancelTokens.scala:40)
+	at scala.meta.internal.metals.CancelTokens$.$anonfun$future$1$adapted(CancelTokens.scala:38)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:517)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.nio.file.NoSuchFileException: c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+	at java.base/java.nio.file.Files.readAllBytes(Files.java:3281)
+	at scala.meta.internal.io.PlatformFileIO$.slurp(PlatformFileIO.scala:38)
+	at scala.meta.internal.io.FileIO$.slurp(FileIO.scala:18)
+	at scala.meta.internal.mtags.ScalametaCommonEnrichments$XtensionAbsolutePath.toInput(ScalametaCommonEnrichments.scala:512)
+	at scala.meta.internal.metals.MetalsEnrichments$XtensionAbsolutePathBuffers.toInputFromBuffers(MetalsEnrichments.scala:632)
+	at scala.meta.internal.metals.SourceMapper.input$1(SourceMapper.scala:32)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$2(SourceMapper.scala:37)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.default$1(SourceMapper.scala:37)
+	at scala.meta.internal.metals.SourceMapper.$anonfun$pcMapping$13(SourceMapper.scala:85)
+	at scala.Option.getOrElse(Option.scala:201)
+	at scala.meta.internal.metals.SourceMapper.pcMapping(SourceMapper.scala:85)
+	at scala.meta.internal.metals.Compilers.sourceAdjustments(Compilers.scala:1677)
+	at scala.meta.internal.metals.Compilers.$anonfun$semanticTokens$2(Compilers.scala:565)
+	at scala.Option.map(Option.scala:242)
+	at scala.meta.internal.metals.Compilers.semanticTokens(Compilers.scala:561)
+	at scala.meta.internal.metals.MetalsLspService.$anonfun$semanticTokensFull$2(MetalsLspService.scala:1151)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:503)
+	... 3 more
+
+2026.12.03 11:45:56 INFO  no build target found for c:\panenku\src\main\scala\panenku\web\PanenkuRoutes.scala. Using presentation compiler with project's scala-library version: 3.3.4
+2026.12.03 11:45:57 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 11:45:57 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 11:45:57 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 11:45:57 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 11:45:57 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+Dec 03, 2026 1:33:35 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 23
+Dec 03, 2026 1:33:47 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 68
+2026.12.03 13:33:49 INFO  time: compiled panenku_a3543771e5 in 19ms
+2026.12.03 13:33:52 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 13:33:52 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 13:33:52 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 13:33:52 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 13:33:52 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 13:33:53 INFO  compiling panenku_a3543771e5 (1 scala source)
+2026.12.03 13:33:55 INFO  time: compiled panenku_a3543771e5 in 2.18s
+2026.12.03 13:33:57 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 13:33:57 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 13:33:57 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 13:33:57 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 13:33:57 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 13:33:57 INFO  compiling panenku_a3543771e5 (1 scala source)
+2026.12.03 13:34:00 INFO  time: compiled panenku_a3543771e5 in 2.59s
+2026.12.03 13:34:01 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 13:34:01 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 13:34:01 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 13:34:01 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 13:34:01 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 13:34:01 INFO  compiling panenku_a3543771e5 (1 scala source)
+2026.12.03 13:34:02 INFO  time: compiled panenku_a3543771e5 in 1.56s
+2026.12.03 13:34:12 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 13:34:12 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 13:34:12 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 13:34:12 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 13:34:12 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 13:34:12 INFO  compiling panenku_a3543771e5 (1 scala source)
+2026.12.03 13:34:13 INFO  time: compiled panenku_a3543771e5 in 1.21s
+Dec 03, 2026 2:24:20 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 465
+Dec 03, 2026 2:26:27 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 533
+2026.12.03 15:24:51 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.03 15:24:51 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.03 15:24:51 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.03 15:24:51 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.03 15:24:51 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.03 15:24:51 INFO  compiling panenku_a3543771e5 (1 scala source)
+2026.12.03 15:25:00 INFO  time: compiled panenku_a3543771e5 in 9.16s
+2026.12.03 17:49:53 INFO  Shutting down server
+2026.12.03 17:49:53 INFO  Memory monitor stopped
+2026.12.03 17:49:53 INFO  shutting down Metals
+2026.12.03 17:49:53 INFO  Shut down connection with build server.
+2026.12.03 17:49:53 INFO  Exiting server
+2026.12.06 12:42:48 INFO  Started: Metals version 1.6.9 in folders 'C:\panenku' for client Visual Studio Code 1.149.0.
+2026.12.06 12:42:48 INFO  Memory monitor started
+2026.12.06 12:42:50 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.06 12:42:51 INFO  no build target found for C:\panenku\Main.scala. Using presentation compiler with project's scala-library version: 3.3.8
+2026.12.06 12:42:51 INFO  Attempting to connect to the build server...
+2026.12.06 12:42:51 INFO  Running BSP server List(C:/Program Files/scala-cli-x86_64-pc-win32/scala-cli.EXE, bsp, --json-options, C:/panenku/.scala-build/ide-options-v2.json, --json-launcher-options, C:/panenku/.scala-build/ide-launcher-options.json, --envs-file, C:/panenku/.scala-build/ide-envs.json, C:/panenku)
+2026.12.06 12:42:52 INFO  Tracing is disabled for protocol BSP. To enable tracing of incoming and outgoing JSON messages, create an empty file at C:\panenku\.metals\bsp.trace.json or C:\Users\Acer\AppData\Local\scalameta\metals\cache\bsp.trace.json
+2026.12.06 12:42:59 INFO  BSP server: Starting compilation server
+2026.12.06 12:43:03 INFO  BSP server: Checking https://repo1.maven.org/maven2/org/scala-lang/scala3-library_3/maven-metadata.xml
+2026.12.06 12:43:03 INFO  BSP server: Checked https://repo1.maven.org/maven2/org/scala-lang/scala3-library_3/maven-metadata.xml
+2026.12.06 12:43:06 INFO  BSP server: Checking https://repo1.maven.org/maven2/com/lihaoyi/cask_3/maven-metadata.xml
+2026.12.06 12:43:06 INFO  BSP server: Checked https://repo1.maven.org/maven2/com/lihaoyi/cask_3/maven-metadata.xml
+2026.12.06 12:43:06 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.06 12:43:06 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.06 12:43:06 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.06 12:43:06 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.06 12:43:06 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.06 12:43:07 INFO  time: Connected to build server in 15s
+2026.12.06 12:43:07 INFO  Connected to Build server: scala-cli v1.19.0
+2026.12.06 12:43:07 INFO  time: Imported build in 0.26s
+2026.12.06 12:43:06 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.06 12:43:06 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.06 12:43:06 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.06 12:43:06 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.06 12:43:06 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^
+2026.12.06 12:43:14 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.06 12:43:15 INFO  time: indexed workspace in 8.26s
+2026.12.06 12:43:16 INFO  BSP server: [hint] .\Main.scala:2:15
+2026.12.06 12:43:16 INFO  BSP server: [hint] "cask is outdated, update to 0.11.3"
+2026.12.06 12:43:16 INFO  BSP server: [hint]      cask 0.9.4 -> com.lihaoyi::cask:0.11.3
+2026.12.06 12:43:16 INFO  BSP server: [hint] //> using dep com.lihaoyi::cask:0.9.4
+2026.12.06 12:43:16 INFO  BSP server: [hint]               ^^^^^^^^^^^^^^^^^^^^^^^

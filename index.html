@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PANENKU – Analisis Biaya, Penjualan & Keuntungan Cabai</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">🌶️</span><div><h1>PANENKU</h1><small>Analisis Biaya, Penjualan &amp; Keuntungan Pertanian Cabai</small></div></div>
+  </header>
+
+  <div class="layout">
+  <aside class="sidebar">
+    <div class="side-title">MENU</div>
+    <nav id="nav">
+      <button data-tab="dashboard" class="active"><span class="ico">📊</span>Dashboard</button>
+      <button data-tab="produksi"><span class="ico">🌱</span>Produksi &amp; Biaya</button>
+      <button data-tab="penjualan"><span class="ico">🛒</span>Penjualan</button>
+      <button data-tab="analisis"><span class="ico">📈</span>Analisis &amp; Laporan</button>
+    </nav>
+    <div class="side-foot">PANENKU · Pertanian Cabai</div>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="cards">
+        <div class="card"><span>Total Biaya</span><strong id="c-biaya">-</strong></div>
+        <div class="card"><span>Total Pendapatan</span><strong id="c-pendapatan">-</strong></div>
+        <div class="card"><span>Keuntungan Bersih</span><strong id="c-untung">-</strong></div>
+        <div class="card"><span>Status Profit</span><strong id="c-status">-</strong></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Tren Omzet Penjualan</h2><div id="chart"></div></div>
+        <div class="panel"><h2>Transaksi Terbaru</h2><div id="recent"></div></div>
+      </div>
+    </section>
+
+    <!-- PRODUKSI -->
+    <section id="tab-produksi" class="tab">
+      <div class="panel">
+        <h2>Catat Produksi &amp; Biaya</h2>
+        <form id="form-produksi" class="form">
+          <label>Luas Lahan (m²)<input name="luasLahanM2" type="number" step="any" min="0" required></label>
+          <label>Hasil Panen (kg)<input name="hasilPanenKg" type="number" step="any" min="0" required></label>
+          <label>Biaya Benih (Rp)<input name="biayaBenih" type="number" step="any" min="0" value="0" required></label>
+          <label>Biaya Pupuk (Rp)<input name="biayaPupuk" type="number" step="any" min="0" value="0" required></label>
+          <label>Biaya Tenaga Kerja (Rp)<input name="biayaTenagaKerja" type="number" step="any" min="0" value="0" required></label>
+          <label>Biaya Operasional/Lain (Rp)<input name="biayaLain" type="number" step="any" min="0" value="0" required></label>
+          <div class="total-line">Total biaya: <strong id="prev-biaya">Rp0</strong></div>
+          <button class="btn" type="submit">Simpan Produksi</button>
+        </form>
+      </div>
+      <div class="panel"><h2>Riwayat Produksi</h2><div class="scroll"><table id="tbl-produksi"></table></div></div>
+    </section>
+
+    <!-- PENJUALAN -->
+    <section id="tab-penjualan" class="tab">
+      <div class="panel">
+        <h2>Catat Penjualan</h2>
+        <form id="form-penjualan" class="form">
+          <label>Produksi<select name="idProduksi" id="sel-produksi" required></select></label>
+          <label>Tanggal<input name="tanggal" id="inp-tanggal" type="date" required></label>
+          <label>Jumlah Terjual (kg)<input name="jumlahKg" type="number" step="any" min="0" required></label>
+          <label>Harga per kg (Rp)<input name="hargaPerKg" type="number" step="any" min="0" required></label>
+          <div class="total-line">Omzet: <strong id="prev-omzet">Rp0</strong> <small id="prev-diskon"></small></div>
+          <button class="btn" type="submit">Simpan Penjualan</button>
+        </form>
+      </div>
+      <div class="panel"><h2>Riwayat Penjualan</h2><div class="scroll"><table id="tbl-penjualan"></table></div></div>
+    </section>
+
+    <!-- ANALISIS -->
+    <section id="tab-analisis" class="tab">
+      <div class="cards">
+        <div class="card"><span>HPP per kg</span><strong id="a-hpp">-</strong></div>
+        <div class="card"><span>Margin Profit</span><strong id="a-margin">-</strong></div>
+        <div class="card"><span>Evaluasi Kelayakan</span><strong id="a-status">-</strong></div>
+        <div class="card"><span>Periode Laporan</span><strong id="a-periode" class="small">-</strong></div>
+      </div>
+      <div class="panel"><h2>Laporan Keuangan</h2><div id="laporan"></div></div>
+      <div class="panel"><h2>Analisis per Produksi</h2><div class="scroll"><table id="tbl-analisis"></table></div></div>
+      <div class="panel">
+        <h2>Proyeksi Keuntungan Kumulatif</h2>
+        <form id="form-proyeksi" class="form inline">
+          <label>Pertumbuhan per siklus (%)<input name="persen" type="number" step="any" value="5" required></label>
+          <label>Jumlah siklus<input name="periode" type="number" min="1" max="60" value="6" required></label>
+          <button class="btn" type="submit">Hitung</button>
+        </form>
+        <div id="proyeksi"></div>
+      </div>
+      <div class="panel muted-panel"><button class="btn ghost" id="btn-contoh">Muat Ulang Data Contoh</button></div>
+    </section>
+  </main>
+  </div>
+  <div id="toast"></div>
+  <script src="/script.js"></script>
+</body>
+</html>
